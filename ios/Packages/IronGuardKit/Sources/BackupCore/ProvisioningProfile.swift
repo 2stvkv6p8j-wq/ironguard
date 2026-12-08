@@ -26,7 +26,9 @@ public struct ProvisioningInfo: Equatable, Sendable {
 
     /// Notification schedule: 14, 7, 3, 1 days and 6 hours before expiry (only future ones).
     public func reminderDates(now: Date) -> [Date] {
-        [14 * 86_400.0, 7 * 86_400, 3 * 86_400, 86_400, 6 * 3600].map { expirationDate.addingTimeInterval(-$0) }.filter { $0 > now }
+        let day: TimeInterval = 86_400
+        let offsets: [TimeInterval] = [14 * day, 7 * day, 3 * day, day, 6 * 3600]
+        return offsets.map { expirationDate.addingTimeInterval(-$0) }.filter { $0 > now }
     }
 }
 

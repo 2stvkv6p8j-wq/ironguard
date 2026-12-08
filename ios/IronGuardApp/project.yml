@@ -115,7 +115,9 @@ targets:
       - sdk: SafariServices.framework
 
   URLFilterControl:
-    type: app-extension
+    # NEURLFilterControlProvider is an ExtensionKit AppExtension protocol (iOS 26 SDK),
+    # so this is an ExtensionKit extension, embedded in Contents/Extensions.
+    type: extensionkit-extension
     platform: iOS
     sources: [Extensions/URLFilterControl, Shared/Core]
     settings:
@@ -125,10 +127,8 @@ targets:
       path: Extensions/URLFilterControl/Info.plist
       properties:
         <<: *sharedInfo
-        NSExtension:
-          # Verify against Xcode 27's "URL Filter" extension template before first build.
-          NSExtensionPointIdentifier: com.apple.networkextension.url-filter-control
-          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).URLFilterControlProvider
+        EXAppExtensionAttributes:
+          EXExtensionPointIdentifier: com.apple.networkextension.url-filter-control
     entitlements:
       path: Extensions/URLFilterControl/URLFilterControl.entitlements
       properties:

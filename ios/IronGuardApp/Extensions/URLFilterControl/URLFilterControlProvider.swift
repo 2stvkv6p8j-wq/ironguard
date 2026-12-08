@@ -9,14 +9,16 @@ import NetworkExtension
 /// The app downloads `bloom.bin` + `bloom_params.json` from a signed policy release and writes
 /// them into the App Group; this provider only hands them to the system.
 ///
-/// API shape follows Apple's NEURLFilterControlProvider documentation as reviewed in Dec 2026.
-/// Confirm against Xcode 27's URL Filter extension template on first build (docs/ENTITLEMENTS.md).
+/// NEURLFilterControlProvider is a protocol refining ExtensionKit's AppExtension (iOS 26 SDK).
+@main
 final class URLFilterControlProvider: NEURLFilterControlProvider {
-    override func start() async throws {}
+    required init() {}
 
-    override func stop(reason: NEProviderStopReason) async throws {}
+    func start() async throws {}
 
-    override func fetchPrefilter(existingPrefilterTag: String?) async throws -> NEURLFilterPrefilter? {
+    func stop(reason: NEProviderStopReason) async throws {}
+
+    func fetchPrefilter(existingPrefilterTag: String?) async throws -> NEURLFilterPrefilter? {
         guard let params = IGShared.read(BloomParams.self, .bloomParams),
               let src = IGShared.url(.bloom),
               FileManager.default.fileExists(atPath: src.path) else {
