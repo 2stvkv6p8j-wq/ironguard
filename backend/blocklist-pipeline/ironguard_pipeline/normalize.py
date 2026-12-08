@@ -106,13 +106,17 @@ def normalize_host(raw: str, *, allow_reserved: bool = False) -> NormalizeResult
         if len(lbl) > MAX_LABEL_LEN:
             return NormalizeResult(None, RejectReason.TOO_LONG)
         if lbl.startswith("xn--"):
-            if not _PUNY_LABEL_RE.match(lbl):
+            if not _PUNY_LABEL_RE.match(lbl) or lbl.endswith("-"):
                 return NormalizeResult(None, RejectReason.BAD_LABEL)
-            if _idna is not None:
-                try:
+            try:
+                if _idna is not None:
                     _idna.decode(lbl)
-                except Exception:
-                    return NormalizeResult(None, RejectReason.IDNA)
+                else:  # stdlib fallback: the A-label must round-trip exactly
+                    u = lbl[4:].encode("ascii").decode("punycode")
+                    if not u or u.isascii() or "xn--" + u.encode("punycode").decode("ascii") != lbl:
+                        raise ValueError(lbl)
+            except Exception:
+                return NormalizeResult(None, RejectReason.IDNA)
         elif not _LABEL_RE.match(lbl):
             # Underscores appear in SRV-style names but never in web hosts we block.
             return NormalizeResult(None, RejectReason.BAD_LABEL)
