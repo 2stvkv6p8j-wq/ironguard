@@ -169,8 +169,9 @@ actor APIClient {
         return (try env.verified(SessionEnvelopePayload.self, keys: serverKeys), env)
     }
 
-    func mutate(_ sid: String, _ action: String, _ body: [String: Any]) async throws -> (SessionEnvelopePayload, SignedEnvelope) {
-        let (d, _) = try await request("POST", "/v1/sessions/\(sid)/\(action)", body: try json(body))
+    /// `body` is JSON already serialised by the caller: a [String: Any] is not Sendable.
+    func mutate(_ sid: String, _ action: String, jsonBody body: Data) async throws -> (SessionEnvelopePayload, SignedEnvelope) {
+        let (d, _) = try await request("POST", "/v1/sessions/\(sid)/\(action)", body: body)
         let env = try envelope(d)
         return (try env.verified(SessionEnvelopePayload.self, keys: serverKeys), env)
     }

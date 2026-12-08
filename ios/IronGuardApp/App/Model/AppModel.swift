@@ -344,7 +344,8 @@ final class AppModel {
         guard let api, let s = data.lockSession else { return }
         busy = true; defer { busy = false }
         do {
-            let (p, env) = try await api.mutate(s.id, action, body)
+            let bodyData = try JSONSerialization.data(withJSONObject: body, options: [.sortedKeys])
+            let (p, env) = try await api.mutate(s.id, action, jsonBody: bodyData)
             if let ns = p.session { data.lockSession = ns; data.lockEnvelope = env }
             writeMirror()
             ContinuityService.storeAnchors(envelope: data.lockEnvelope, local: data.lockSession)
