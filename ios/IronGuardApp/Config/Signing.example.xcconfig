@@ -1,0 +1,21 @@
+// Copy to Signing.xcconfig (git-ignored) and fill in. Never commit private keys or passwords:
+// only PUBLIC verification keys belong here.
+DEVELOPMENT_TEAM = YOURTEAMID
+CODE_SIGN_STYLE = Automatic
+IG_BUNDLE_PREFIX = com.example
+// Control-plane base URL (HTTPS). Leave empty to run fully offline (locks are then refused:
+// a lock is a server-backed commitment, see docs/ARCHITECTURE.md).
+IG_API_BASE_URL = https:/$()/api.example.org
+// Ed25519 public keys (raw 32 bytes, base64) pinned in the app. kid = first 16 hex of SHA-256.
+// For key rotation, list several, comma-separated, in the same order in KID and B64.
+IG_POLICY_KEY_KID =
+IG_POLICY_KEY_B64 =
+IG_SERVER_KEY_KID =
+IG_SERVER_KEY_B64 =
+// URL filter (NEURLFilterManager) - your deployed PIR service from infra/pir (docs/DEPLOYMENT.md).
+// Leave empty until deployed: the URL-filter layer then shows "server not deployed".
+// The token is the PIR service's client token. Every installed copy of the app carries it,
+// so it is not a secret. Do not reuse a password here.
+IG_PIR_SERVER_URL =
+IG_PIR_ISSUER_URL =
+IG_PIR_TOKEN =

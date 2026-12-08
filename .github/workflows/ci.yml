@@ -1,0 +1,112 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    name: Backend and reference tests (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install cryptography
+      - name: Blocklist pipeline
+        working-directory: backend/blocklist-pipeline
+        run: python -m unittest discover -s tests -v
+      - name: Control plane
+        working-directory: backend/control-plane
+        run: python -m unittest discover -s tests -v
+      - name: DNS
+        working-directory: backend/dns
+        run: python -m unittest test_probe test_profile -v
+      - name: Cross-language reference
+        working-directory: tests/reference
+        run: python -m unittest test_igref -v
+      - name: Localisation coverage
+        working-directory: ios
+        run: python tools/strings.py --check
+
+  swift-package:
+    name: IronGuardKit unit tests (Swift)
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select newest Xcode
+        run: |
+          ls -d /Applications/Xcode*.app
+          XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+      - name: swift test
+        working-directory: ios/Packages/IronGuardKit
+        run: swift test 2>&1 | tee swift-test.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: swift-test-log
+          path: ios/Packages/IronGuardKit/swift-test.log
+
+  ios-app:
+    name: iOS app build (unsigned)
+    runs-on: macos-26
+    steps:
+      - uses: actions/checkout@v4
+      - name: Select newest Xcode
+        run: |
+          XC=$(ls -d /Applications/Xcode_*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XC"
+          xcodebuild -version
+          xcodebuild -showsdks | grep -i ios
+      - name: Install XcodeGen
+        run: brew install xcodegen
+      - name: Generate project
+        working-directory: ios/IronGuardApp
+        run: |
+          cp Config/Signing.example.xcconfig Config/Signing.xcconfig
+          xcodegen generate
+      - name: Build for iOS Simulator
+        working-directory: ios/IronGuardApp
+        run: |
+          set -o pipefail
+          xcodebuild build -project IronGuard.xcodeproj -scheme IronGuard \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build/sim \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build-sim.log | grep -E "error:|warning: .*concurrency|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" build-sim.log
+      - name: Build for iPhone (device, unsigned)
+        working-directory: ios/IronGuardApp
+        run: |
+          set -o pipefail
+          xcodebuild build -project IronGuard.xcodeproj -scheme IronGuard \
+            -destination 'generic/platform=iOS' -derivedDataPath build/device \
+            CODE_SIGNING_ALLOWED=NO 2>&1 | tee build-device.log | grep -E "error:|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" build-device.log
+      - name: Package unsigned app
+        if: success()
+        working-directory: ios/IronGuardApp
+        run: |
+          APP=$(find build/device -name "IronGuard.app" -type d | head -1)
+          mkdir -p out/Payload && cp -R "$APP" out/Payload/
+          (cd out && zip -qry IronGuard-unsigned.ipa Payload)
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ios-build-logs
+          path: ios/IronGuardApp/build-*.log
+      - uses: actions/upload-artifact@v4
+        if: success()
+        with:
+          name: IronGuard-unsigned-ipa
+          path: ios/IronGuardApp/out/IronGuard-unsigned.ipa

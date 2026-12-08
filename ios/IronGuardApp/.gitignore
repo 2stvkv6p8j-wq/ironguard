@@ -1,0 +1,3 @@
+Config/Signing.xcconfig
+*.xcodeproj
+DerivedData/

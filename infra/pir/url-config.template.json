@@ -1,0 +1,7 @@
+{
+  "_comment": "Database processing config for PIRProcessDatabase. Mirror Apple's sample 'url-config.json' at the pinned commit; values here are placeholders until checked against it.",
+  "inputDatabase": "input.txtpb",
+  "outputDatabase": "url-filter-SHARD_ID.bin",
+  "outputPirParameters": "url-filter-SHARD_ID.params.txtpb",
+  "sharding": { "shardCount": 1 }
+}

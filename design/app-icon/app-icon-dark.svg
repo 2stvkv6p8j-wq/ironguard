@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024">
+  <title>IronGuard app icon</title>
+  <defs><linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#0E2A2A"/><stop offset="1" stop-color="#071615"/></linearGradient></defs>
+  <rect width="1024" height="1024" fill="url(#bg)"/>
+  <ellipse cx="512" cy="900" rx="330" ry="40" fill="#000" opacity="0.12"/>
+  <g transform="translate(512 556) scale(5.6) translate(-100 -78)">
+    <path d="M50 58 Q44 26 60 10 Q78 18 90 40 Z" fill="#E8793A"/>
+    <path d="M58 50 Q55 32 63 22 Q74 28 82 42 Z" fill="#FFF1DD"/>
+    <path d="M150 58 Q156 26 140 10 Q122 18 110 40 Z" fill="#E8793A"/>
+    <path d="M142 50 Q145 32 137 22 Q126 28 118 42 Z" fill="#FFF1DD"/>
+    <ellipse cx="100" cy="84" rx="58" ry="50" fill="#E8793A"/>
+    <ellipse cx="100" cy="104" rx="36" ry="25" fill="#FFF1DD"/>
+    <path d="M56 62 Q100 24 144 62 L141 72 Q100 40 59 72 Z" fill="#7C8BA6"/>
+    <path d="M100 40 Q104.2 40.32 107 42.88 L107 47.2 Q107 53.6 100 56 Q93 53.6 93 47.2 L93 42.88 Q95.8 40.32 100 40 Z" fill="#0E8F7E"/>
+    <ellipse cx="80" cy="85" rx="11" ry="13" fill="#FFFFFF"/>
+    <ellipse cx="81.5" cy="87" rx="6.8" ry="7.6" fill="#18202E"/>
+    <ellipse cx="84" cy="83" rx="2.4" ry="2.4" fill="#FFFFFF"/>
+    <ellipse cx="120" cy="85" rx="11" ry="13" fill="#FFFFFF"/>
+    <ellipse cx="121.5" cy="87" rx="6.8" ry="7.6" fill="#18202E"/>
+    <ellipse cx="124" cy="83" rx="2.4" ry="2.4" fill="#FFFFFF"/>
+    <path d="M94 99 Q100 95 106 99 Q100 108 94 99 Z" fill="#18202E"/>
+    <path d="M91 110 Q95 116 100 116 Q105 116 109 110" fill="none" stroke="#18202E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+    <ellipse cx="66" cy="102" rx="7" ry="4.5" fill="#C2412D" opacity="0.35"/>
+    <ellipse cx="134" cy="102" rx="7" ry="4.5" fill="#C2412D" opacity="0.35"/>
+  </g>
+</svg>

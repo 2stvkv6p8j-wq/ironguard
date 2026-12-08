@@ -1,0 +1,244 @@
+openapi: 3.1.0
+info:
+  title: IronGuard control plane
+  version: "1"
+  description: |
+    Signed lock sessions (extend-only), cooldown and guardian recovery, health receipts,
+    guardian pairing, policy distribution and GDPR export/delete.
+
+    **Request authentication** (every path except /healthz, /v1/time and POST /v1/devices
+    marked `security: []`): the device signs
+    `METHOD \n PATH?QUERY \n TIMESTAMP \n NONCE \n hex(sha256(body))` with its P-256 key
+    (Secure Enclave), DER ECDSA-SHA256, and sends it in the X-IG-* headers. Timestamps
+    outside the allowed skew and reused nonces are rejected.
+
+    **Signed responses** (`SignedEnvelope`): `payload_json` is the exact signed byte string;
+    clients verify the Ed25519 `sig_b64` over it against pinned server keys and then
+    parse `payload_json`, never `payload`.
+servers:
+  - url: https://api.example.eu
+security:
+  - deviceSignature: []
+components:
+  securitySchemes:
+    deviceSignature:
+      type: apiKey
+      in: header
+      name: X-IG-Signature
+      description: Base64 DER ECDSA-P256 signature; also requires X-IG-Device, X-IG-Timestamp, X-IG-Nonce.
+  parameters:
+    sid:
+      name: sid
+      in: path
+      required: true
+      schema: { type: string, pattern: "^ses_[A-Za-z0-9_-]+$" }
+  schemas:
+    Error:
+      type: object
+      properties: { error: { type: string, examples: [commitment_forbids_shortening] } }
+    SignedEnvelope:
+      type: object
+      required: [payload_json, alg, sig_b64]
+      properties:
+        payload: { type: object, description: Convenience copy; do not trust. }
+        payload_json: { type: string }
+        alg: { const: Ed25519 }
+        sig_b64: { type: string, description: Ed25519 signature over payload_json (UTF-8) }
+    Layer:
+      type: string
+      enum: [url_filter, dns, screen_time_apps, screen_time_web, safari, install_restriction,
+             removal_restriction, guardian, financial_checklist]
+    LayerHealth:
+      type: string
+      enum: [verified, active_unverified, user_confirmed, requires_action, failed, unsupported,
+             unknown, not_selected]
+    Session:
+      type: object
+      description: "Carried inside a SignedEnvelope as {session: Session or null, server_time: number}."
+      properties:
+        id: { type: string }
+        state: { type: string, enum: [active, recovery_pending, ended_expired, ended_recovery, ended_deleted] }
+        starts_at: { type: number, description: Unix seconds }
+        ends_at: { type: number }
+        timezone: { type: string }
+        layers: { type: array, items: { $ref: "#/components/schemas/Layer" } }
+        commitment:
+          oneOf:
+            - { type: object, properties: { kind: { const: cooldown }, cooldown_hours: { type: integer, minimum: 24, maximum: 168 } } }
+            - { type: object, properties: { kind: { const: guardian } } }
+        consent: { type: object, properties: { text_version: { type: string }, accepted_at: { type: number } } }
+        policy_version: { type: string }
+        config_hash: { type: string, pattern: "^[0-9a-f]{64}$" }
+        recovery: { type: [object, "null"] }
+        repairs: { type: array, items: { type: object } }
+        history: { type: array, items: { type: object } }
+paths:
+  /healthz:
+    get:
+      security: []
+      responses: { "200": { description: OK, content: { application/json: { schema: { type: object, properties: { ok: { type: boolean } } } } } } }
+  /v1/time:
+    get:
+      security: []
+      summary: "Signed server time ({server_time: number}) for TimeAuthority"
+      responses: { "200": { description: OK, content: { application/json: { schema: { $ref: "#/components/schemas/SignedEnvelope" } } } } }
+  /v1/devices:
+    post:
+      security: []
+      summary: "Register a device key (proof of possession: the request is signed by the new key, X-IG-Device: new)"
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [public_key_b64, role]
+              properties:
+                public_key_b64: { type: string, description: X9.63 uncompressed P-256 public key }
+                role: { type: string, enum: [protected, guardian] }
+                locale: { type: string, maxLength: 16 }
+                app_attest: { type: [object, "null"], description: Optional; verified only if the server enables it }
+      responses:
+        "201": { description: Registered, content: { application/json: { schema: { type: object, properties: { device_id: { type: string } } } } } }
+        "409": { description: Already registered (client then uses its computed device id) }
+  /v1/me/export:
+    get:
+      summary: GDPR export of everything the server holds for this device
+      responses: { "200": { description: JSON export } }
+  /v1/me:
+    delete:
+      summary: GDPR erasure of all server records for this device (and its guardian links)
+      responses: { "200": { description: Deleted } }
+  /v1/me/telemetry:
+    put:
+      requestBody: { content: { application/json: { schema: { type: object, properties: { opt_in: { type: boolean } } } } } }
+      responses: { "200": { description: New setting } }
+  /v1/policy/manifest:
+    get:
+      summary: Current signed blocklist release manifest (verify against pinned policy keys)
+      responses: { "200": { description: Manifest envelope (canonical_b64 + signature) } }
+  /v1/policy/artifacts/{name}:
+    get:
+      parameters: [{ name: name, in: path, required: true, schema: { type: string, pattern: "^[a-z_]+\\.(txt|json|bin|txtpb)$" } }]
+      responses:
+        "200": { description: Artifact bytes; client checks SHA-256 from the manifest }
+        "404": { description: Unknown artifact }
+  /v1/sessions:
+    post:
+      summary: Start a lock
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [ends_at, layers, commitment, consent, policy_version, config_hash]
+              properties:
+                ends_at: { type: number, description: "now + 1 h ... now + 366 d" }
+                layers: { type: array, minItems: 1, items: { $ref: "#/components/schemas/Layer" } }
+                commitment: { type: object, description: "{kind: cooldown, cooldown_hours: 24..168} or {kind: guardian} (needs a paired guardian)" }
+                consent: { type: object, properties: { text_version: { const: 2026-12-commitment-v1 }, accepted: { const: true } } }
+                policy_version: { type: string }
+                config_hash: { type: string, pattern: "^[0-9a-f]{64}$" }
+                timezone: { type: string }
+      responses:
+        "201": { description: Signed session, content: { application/json: { schema: { $ref: "#/components/schemas/SignedEnvelope" } } } }
+        "400": { description: "invalid_body | duration_out_of_range | invalid_layers | invalid_cooldown | guardian_not_paired | consent_required | invalid_config_hash", content: { application/json: { schema: { $ref: "#/components/schemas/Error" } } } }
+        "409": { description: session_already_active }
+  /v1/sessions/current:
+    get:
+      responses: { "200": { description: "Signed {session|null, server_time}", content: { application/json: { schema: { $ref: "#/components/schemas/SignedEnvelope" } } } } }
+  /v1/sessions/{sid}/extend:
+    post:
+      parameters: [{ $ref: "#/components/parameters/sid" }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [ends_at], properties: { ends_at: { type: number } } } } } }
+      responses:
+        "200": { description: Signed session }
+        "409": { description: "commitment_forbids_shortening | session_not_active" }
+  /v1/sessions/{sid}/layers:
+    post:
+      summary: Add layers (never remove)
+      parameters: [{ $ref: "#/components/parameters/sid" }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [layers], properties: { layers: { type: array, items: { $ref: "#/components/schemas/Layer" } } } } } } }
+      responses:
+        "200": { description: Signed session }
+        "409": { description: commitment_forbids_weakening }
+  /v1/sessions/{sid}/recovery:
+    post:
+      summary: Request early release (cooldown starts, or guardian is asked). Protection stays fully active.
+      parameters: [{ $ref: "#/components/parameters/sid" }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { reason: { type: string, enum: [personal, essential_access, configuration_fault, guardian_requested] } } } } } }
+      responses:
+        "200": { description: Signed session with recovery.effective_at }
+        "409": { description: recovery_already_pending }
+  /v1/sessions/{sid}/recovery/cancel:
+    post:
+      parameters: [{ $ref: "#/components/parameters/sid" }]
+      responses: { "200": { description: Signed session }, "409": { description: no_pending_recovery } }
+  /v1/sessions/{sid}/repair:
+    post:
+      summary: Short, audited repair window for dns or url_filter (1-60 min, max 3 per day)
+      parameters: [{ $ref: "#/components/parameters/sid" }]
+      requestBody: { content: { application/json: { schema: { type: object, properties: { layer: { enum: [dns, url_filter] }, minutes: { type: integer, minimum: 1, maximum: 60 } } } } } }
+      responses:
+        "200": { description: Signed session }
+        "429": { description: repair_limit_reached }
+  /v1/guardian/pairing-codes:
+    post:
+      summary: (protected device) Issue a single-use pairing code, valid 10 minutes
+      responses: { "201": { description: "{code, expires_at}" } }
+  /v1/guardian/link:
+    post:
+      summary: (guardian device) Redeem a pairing code with explicit consent
+      responses: { "201": { description: "{linked: device_id}" } }
+  /v1/guardian/protected:
+    get:
+      summary: (guardian) Health and lock state of linked devices - no browsing, apps or location
+      responses: { "200": { description: "{protected: [...]}" } }
+  /v1/guardian/sessions/{sid}/decision:
+    post:
+      parameters: [{ $ref: "#/components/parameters/sid" }]
+      requestBody: { content: { application/json: { schema: { type: object, required: [approve], properties: { approve: { type: boolean } } } } } }
+      responses: { "200": { description: Signed session }, "404": { description: session_not_found } }
+  /v1/health-report:
+    post:
+      summary: (protected) Report layer states; returns a server-signed, server-timestamped receipt
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [layers]
+              properties:
+                layers:
+                  type: object
+                  maxProperties: 16
+                  propertyNames: { $ref: "#/components/schemas/Layer" }
+                  additionalProperties: { $ref: "#/components/schemas/LayerHealth" }
+      responses:
+        "200":
+          description: "{stored: true, receipt: SignedEnvelope(kind health_receipt, device_id, issued_at, utc_day, layers, session_id)}"
+  /v1/telemetry/aggregate:
+    post:
+      summary: Opt-in daily counts only
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [period_start, counts]
+              properties:
+                period_start: { type: number, description: Start of a UTC day }
+                counts:
+                  type: object
+                  propertyNames: { enum: [dns_denied, url_filter_denied_reported, lab_tests_passed, lab_tests_failed, policy_refreshes, app_shield_shown] }
+                  additionalProperties: { type: integer, minimum: 0, maximum: 10000000 }
+      responses: { "200": { description: Stored }, "403": { description: telemetry_not_opted_in } }
+  /v1/resolver/health:
+    get:
+      summary: Latest synthetic resolver probe result (stale after 15 min)
+      responses: { "200": { description: Probe JSON } }
+  /v1/dns/config:
+    get:
+      summary: This device's DoH URL (per-device client id)
+      responses:
+        "200": { description: "{doh_url, server_name, client_id, dot_host|null}" }
+        "503": { description: dns_not_configured }

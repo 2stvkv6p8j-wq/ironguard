@@ -1,0 +1,629 @@
+[
+ {
+  "name": "steady_saver",
+  "goal": {
+   "target": 100000,
+   "starting": 0,
+   "created": "2026-01-01",
+   "deadline": "2026-12-31",
+   "transactions": [
+    [
+     "2026-01-15",
+     10000
+    ],
+    [
+     "2026-02-15",
+     10000
+    ],
+    [
+     "2026-03-15",
+     8000
+    ]
+   ],
+   "incomes": []
+  },
+  "today": "2026-04-01",
+  "expected": {
+   "balance": 28000,
+   "remaining": 72000,
+   "percent_x100": 2800,
+   "completed": false,
+   "days_left": 274,
+   "planned_income_until_deadline": 0,
+   "required_daily": 263,
+   "required_weekly": 1840,
+   "required_monthly": 7999,
+   "planned_balance": 24725,
+   "ahead_cents": 3275,
+   "ahead_days_x10": 119,
+   "observed_daily_rate_cents": 267,
+   "predicted_completion": "2026-12-27"
+  },
+  "milestones": {
+   "10": "2026-01-15",
+   "25": "2026-03-15",
+   "50": null,
+   "75": null,
+   "100": null
+  },
+  "streak": {
+   "current_weeks": 0,
+   "longest_weeks": 1,
+   "this_week_counted": false
+  },
+  "projection_30": [
+   28267,
+   28534,
+   28801,
+   29068,
+   29335,
+   29602,
+   29869,
+   30136,
+   30403,
+   30670,
+   30937,
+   31204,
+   31471,
+   31738,
+   32005,
+   32272,
+   32539,
+   32806,
+   33073,
+   33340,
+   33607,
+   33874,
+   34141,
+   34408,
+   34675,
+   34942,
+   35209,
+   35476,
+   35743,
+   36010
+  ]
+ },
+ {
+  "name": "behind_with_withdrawal",
+  "goal": {
+   "target": 50000,
+   "starting": 5000,
+   "created": "2026-06-01",
+   "deadline": "2026-09-01",
+   "transactions": [
+    [
+     "2026-06-10",
+     4000
+    ],
+    [
+     "2026-06-20",
+     -3000
+    ],
+    [
+     "2026-07-01",
+     2000
+    ]
+   ],
+   "incomes": []
+  },
+  "today": "2026-07-15",
+  "expected": {
+   "balance": 8000,
+   "remaining": 42000,
+   "percent_x100": 1600,
+   "completed": false,
+   "days_left": 48,
+   "planned_income_until_deadline": 0,
+   "required_daily": 875,
+   "required_weekly": 6125,
+   "required_monthly": 26633,
+   "planned_balance": 26521,
+   "ahead_cents": -18521,
+   "ahead_days_x10": -379,
+   "observed_daily_rate_cents": -33,
+   "predicted_completion": null
+  },
+  "milestones": {
+   "10": "2026-06-01",
+   "25": null,
+   "50": null,
+   "75": null,
+   "100": null
+  },
+  "streak": {
+   "current_weeks": 0,
+   "longest_weeks": 1,
+   "this_week_counted": false
+  },
+  "projection_30": [
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000,
+   8000
+  ]
+ },
+ {
+  "name": "salary_allocation",
+  "goal": {
+   "target": 300000,
+   "starting": 20000,
+   "created": "2026-01-01",
+   "deadline": "2027-01-01",
+   "transactions": [
+    [
+     "2026-01-31",
+     15000
+    ]
+   ],
+   "incomes": [
+    {
+     "amount": 250000,
+     "first": "2026-01-25",
+     "recurrence": "monthly",
+     "allocation_pct": 10,
+     "end": null
+    }
+   ]
+  },
+  "today": "2026-02-10",
+  "expected": {
+   "balance": 35000,
+   "remaining": 265000,
+   "percent_x100": 1166,
+   "completed": false,
+   "days_left": 325,
+   "planned_income_until_deadline": 275000,
+   "required_daily": 0,
+   "required_weekly": 0,
+   "required_monthly": 0,
+   "planned_balance": 50684,
+   "ahead_cents": -15684,
+   "ahead_days_x10": -204,
+   "observed_daily_rate_cents": 500,
+   "predicted_completion": "2026-08-25"
+  },
+  "milestones": {
+   "10": "2026-01-31",
+   "25": null,
+   "50": null,
+   "75": null,
+   "100": null
+  },
+  "streak": {
+   "current_weeks": 0,
+   "longest_weeks": 1,
+   "this_week_counted": false
+  },
+  "projection_30": [
+   35500,
+   36000,
+   36500,
+   37000,
+   37500,
+   38000,
+   38500,
+   39000,
+   39500,
+   40000,
+   40500,
+   41000,
+   41500,
+   42000,
+   67500,
+   68000,
+   68500,
+   69000,
+   69500,
+   70000,
+   70500,
+   71000,
+   71500,
+   72000,
+   72500,
+   73000,
+   73500,
+   74000,
+   74500,
+   75000
+  ]
+ },
+ {
+  "name": "income_mix_month_end",
+  "goal": {
+   "target": 80000,
+   "starting": 0,
+   "created": "2026-01-01",
+   "deadline": "2026-06-30",
+   "transactions": [],
+   "incomes": [
+    {
+     "amount": 40000,
+     "first": "2026-01-31",
+     "recurrence": "monthly",
+     "allocation_pct": 25,
+     "end": null
+    },
+    {
+     "amount": 10000,
+     "first": "2026-03-03",
+     "recurrence": "none",
+     "allocation_pct": 100,
+     "end": null
+    },
+    {
+     "amount": 5000,
+     "first": "2026-01-02",
+     "recurrence": "biweekly",
+     "allocation_pct": 50,
+     "end": "2026-04-01"
+    }
+   ]
+  },
+  "today": "2026-02-01",
+  "expected": {
+   "balance": 0,
+   "remaining": 80000,
+   "percent_x100": 0,
+   "completed": false,
+   "days_left": 149,
+   "planned_income_until_deadline": 70000,
+   "required_daily": 68,
+   "required_weekly": 470,
+   "required_monthly": 2043,
+   "planned_balance": 13777,
+   "ahead_cents": -13777,
+   "ahead_days_x10": -310,
+   "observed_daily_rate_cents": 0,
+   "predicted_completion": "2026-07-31"
+  },
+  "milestones": {
+   "10": null,
+   "25": null,
+   "50": null,
+   "75": null,
+   "100": null
+  },
+  "streak": {
+   "current_weeks": 0,
+   "longest_weeks": 0,
+   "this_week_counted": false
+  },
+  "projection_30": [
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   0,
+   2500,
+   2500,
+   2500,
+   2500,
+   2500,
+   2500,
+   2500,
+   2500,
+   2500,
+   2500,
+   2500,
+   2500,
+   2500,
+   2500,
+   5000,
+   15000,
+   15000,
+   15000,
+   25000
+  ]
+ },
+ {
+  "name": "completed",
+  "goal": {
+   "target": 20000,
+   "starting": 0,
+   "created": "2026-01-01",
+   "deadline": "2026-03-01",
+   "transactions": [
+    [
+     "2026-01-05",
+     12000
+    ],
+    [
+     "2026-02-01",
+     9000
+    ]
+   ],
+   "incomes": []
+  },
+  "today": "2026-02-10",
+  "expected": {
+   "balance": 21000,
+   "remaining": 0,
+   "percent_x100": 10000,
+   "completed": true,
+   "planned_balance": 13559,
+   "ahead_cents": 7441,
+   "ahead_days_x10": 220,
+   "observed_daily_rate_cents": 300,
+   "predicted_completion": "2026-02-10"
+  },
+  "milestones": {
+   "10": "2026-01-05",
+   "25": "2026-01-05",
+   "50": "2026-01-05",
+   "75": "2026-02-01",
+   "100": "2026-02-01"
+  },
+  "streak": {
+   "current_weeks": 0,
+   "longest_weeks": 1,
+   "this_week_counted": false
+  },
+  "projection_30": [
+   21300,
+   21600,
+   21900,
+   22200,
+   22500,
+   22800,
+   23100,
+   23400,
+   23700,
+   24000,
+   24300,
+   24600,
+   24900,
+   25200,
+   25500,
+   25800,
+   26100,
+   26400,
+   26700,
+   27000,
+   27300,
+   27600,
+   27900,
+   28200,
+   28500,
+   28800,
+   29100,
+   29400,
+   29700,
+   30000
+  ]
+ },
+ {
+  "name": "no_deadline_prediction",
+  "goal": {
+   "target": 150000,
+   "starting": 10000,
+   "created": "2026-03-01",
+   "deadline": null,
+   "transactions": [
+    [
+     "2026-03-05",
+     2500
+    ],
+    [
+     "2026-03-12",
+     2500
+    ],
+    [
+     "2026-03-19",
+     2500
+    ],
+    [
+     "2026-03-26",
+     2500
+    ]
+   ],
+   "incomes": []
+  },
+  "today": "2026-03-31",
+  "expected": {
+   "balance": 20000,
+   "remaining": 130000,
+   "percent_x100": 1333,
+   "completed": false,
+   "observed_daily_rate_cents": 333,
+   "predicted_completion": "2027-04-26"
+  },
+  "milestones": {
+   "10": "2026-03-12",
+   "25": null,
+   "50": null,
+   "75": null,
+   "100": null
+  },
+  "streak": {
+   "current_weeks": 4,
+   "longest_weeks": 4,
+   "this_week_counted": false
+  },
+  "projection_30": [
+   20333,
+   20666,
+   20999,
+   21332,
+   21665,
+   21998,
+   22331,
+   22664,
+   22997,
+   23330,
+   23663,
+   23996,
+   24329,
+   24662,
+   24995,
+   25328,
+   25661,
+   25994,
+   26327,
+   26660,
+   26993,
+   27326,
+   27659,
+   27992,
+   28325,
+   28658,
+   28991,
+   29324,
+   29657,
+   29990
+  ]
+ },
+ {
+  "name": "deadline_passed",
+  "goal": {
+   "target": 10000,
+   "starting": 0,
+   "created": "2026-01-01",
+   "deadline": "2026-02-01",
+   "transactions": [
+    [
+     "2026-01-10",
+     3000
+    ]
+   ],
+   "incomes": []
+  },
+  "today": "2026-02-20",
+  "expected": {
+   "balance": 3000,
+   "remaining": 7000,
+   "percent_x100": 3000,
+   "completed": false,
+   "days_left": 1,
+   "planned_income_until_deadline": 0,
+   "required_daily": 7000,
+   "required_weekly": 7000,
+   "required_monthly": 7000,
+   "planned_balance": 10000,
+   "ahead_cents": -7000,
+   "ahead_days_x10": -217,
+   "observed_daily_rate_cents": 0,
+   "predicted_completion": null
+  },
+  "milestones": {
+   "10": "2026-01-10",
+   "25": "2026-01-10",
+   "50": null,
+   "75": null,
+   "100": null
+  },
+  "streak": {
+   "current_weeks": 0,
+   "longest_weeks": 1,
+   "this_week_counted": false
+  },
+  "projection_30": [
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000,
+   3000
+  ]
+ },
+ {
+  "name": "young_goal",
+  "goal": {
+   "target": 10000,
+   "starting": 0,
+   "created": "2026-05-01",
+   "deadline": "2026-08-01",
+   "transactions": [
+    [
+     "2026-05-02",
+     1000
+    ]
+   ],
+   "incomes": []
+  },
+  "today": "2026-05-04",
+  "expected": {
+   "balance": 1000,
+   "remaining": 9000,
+   "percent_x100": 1000,
+   "completed": false,
+   "days_left": 89,
+   "planned_income_until_deadline": 0,
+   "required_daily": 102,
+   "required_weekly": 708,
+   "required_monthly": 3078,
+   "planned_balance": 326,
+   "ahead_cents": 674,
+   "ahead_days_x10": 62
+  },
+  "milestones": {
+   "10": "2026-05-02",
+   "25": null,
+   "50": null,
+   "75": null,
+   "100": null
+  },
+  "streak": {
+   "current_weeks": 1,
+   "longest_weeks": 1,
+   "this_week_counted": false
+  },
+  "projection_30": null
+ }
+]

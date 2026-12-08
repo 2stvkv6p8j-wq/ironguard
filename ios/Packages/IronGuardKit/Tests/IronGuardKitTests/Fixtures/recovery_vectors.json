@@ -1,0 +1,110 @@
+{
+ "recovery": [
+  {
+   "name": "fresh",
+   "start": 1767225600,
+   "relapses": [],
+   "now": 1767503220,
+   "expected": {
+    "current_seconds": 277620,
+    "current_days": 3,
+    "current_hours": 5,
+    "current_minutes": 7,
+    "longest_seconds": 277620,
+    "relapse_count": 0
+   }
+  },
+  {
+   "name": "relapse_resets_current_not_longest",
+   "start": 1767225600,
+   "relapses": [
+    1770681600
+   ],
+   "now": 1771545600,
+   "expected": {
+    "current_seconds": 864000,
+    "current_days": 10,
+    "current_hours": 0,
+    "current_minutes": 0,
+    "longest_seconds": 3456000,
+    "relapse_count": 1
+   }
+  },
+  {
+   "name": "relapse_before_start_ignored",
+   "start": 1767225600,
+   "relapses": [
+    1767139200
+   ],
+   "now": 1767312000,
+   "expected": {
+    "current_seconds": 86400,
+    "current_days": 1,
+    "current_hours": 0,
+    "current_minutes": 0,
+    "longest_seconds": 86400,
+    "relapse_count": 0
+   }
+  }
+ ],
+ "protection": [
+  {
+   "verified": [
+    "2026-03-01",
+    "2026-03-02",
+    "2026-03-03",
+    "2026-03-04",
+    "2026-03-06",
+    "2026-03-07",
+    "2026-03-08",
+    "2026-03-09",
+    "2026-03-10"
+   ],
+   "session_days": [
+    "2026-03-01",
+    "2026-03-02",
+    "2026-03-03",
+    "2026-03-04",
+    "2026-03-05",
+    "2026-03-06",
+    "2026-03-07",
+    "2026-03-08",
+    "2026-03-09",
+    "2026-03-10",
+    "2026-03-11",
+    "2026-03-12"
+   ],
+   "today": "2026-03-11",
+   "streak": {
+    "current_days": 5,
+    "longest_days": 5
+   },
+   "uptime": {
+    "uptime_x100": 7500,
+    "gaps": [
+     [
+      "2026-03-05",
+      "2026-03-05"
+     ],
+     [
+      "2026-03-11",
+      "2026-03-12"
+     ]
+    ]
+   }
+  }
+ ],
+ "milestone_days": [
+  1,
+  3,
+  7,
+  14,
+  30,
+  60,
+  90,
+  180,
+  365,
+  730,
+  1095
+ ]
+}

@@ -1,0 +1,68 @@
+# AdGuard Home configuration template for IronGuard.
+# Schema matches AdGuard Home v0.107.x (schema_version below must match the pinned image;
+# AdGuard Home migrates older schemas on start - review the diff it writes).
+# The admin password hash is set on first start via the setup wizard or `htpasswd -B`;
+# never commit it.
+http:
+  address: 0.0.0.0:3000
+  session_ttl: 720h
+users: []
+dns:
+  bind_hosts: [0.0.0.0]
+  port: 53
+  # Upstreams: EU, privacy-respecting, encrypted. Two providers for redundancy.
+  upstream_dns:
+    - https://dns.quad9.net/dns-query
+    - https://dns0.eu/dns-query
+  bootstrap_dns: [9.9.9.9, 149.112.112.112]
+  upstream_mode: load_balance
+  fallback_dns: [https://dns.quad9.net/dns-query]
+  # Block response: NXDOMAIN (no fake IPs, no certificate errors, no redirects).
+  blocking_mode: nxdomain
+  blocked_response_ttl: 300
+  cache_size: 33554432
+  cache_optimistic: true
+  ratelimit: 50
+  refuse_any: true
+  enable_dnssec: true
+  aaaa_disabled: false
+  # Plain DNS on :53 is not published outside Docker; DoH arrives via Caddy.
+  allowed_clients: []        # filled by backend/dns/sync_adguard.py with enrolled ClientIDs
+  disallowed_clients: []
+  blocked_hosts: [version.bind, id.server, hostname.bind]
+  trusted_proxies: [172.16.0.0/12, 10.0.0.0/8]
+  use_private_ptr_resolvers: false
+tls:
+  enabled: true
+  server_name: ""
+  force_https: false
+  port_https: 0
+  port_dns_over_tls: 0       # DoT disabled by default; see DEPLOYMENT.md to enable on 853
+  port_dns_over_quic: 0
+  allow_unencrypted_doh: true  # TLS is terminated by Caddy on the internal network
+querylog:
+  # Privacy: no per-query log by default. Only aggregate statistics are kept.
+  enabled: false
+  interval: 1h
+  anonymize_client_ip: true
+statistics:
+  enabled: true
+  interval: 24h
+filters:
+  - enabled: true
+    url: /opt/adguardhome/filters/ironguard.txt
+    name: IronGuard gambling protection (signed release)
+    id: 1
+whitelist_filters: []
+user_rules: []               # synthetic probe rules, written by sync_adguard.py
+filtering:
+  filtering_enabled: true
+  filters_update_interval: 1
+  protection_enabled: true
+  safe_search: { enabled: false }
+  safebrowsing_enabled: false
+  parental_enabled: false
+log:
+  file: ""
+  verbose: false
+schema_version: 29

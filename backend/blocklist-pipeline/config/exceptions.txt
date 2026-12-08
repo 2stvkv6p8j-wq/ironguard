@@ -1,0 +1,3 @@
+# Human-reviewed false positives. One host per line; covers the host and its subdomains.
+# Each entry needs a review ticket id in a trailing comment. Exceptions are applied at the
+# next release only: they can never act as an instant override during an active lock.

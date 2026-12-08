@@ -1,0 +1,90 @@
+{
+ "schema": "ironguard.sources/1",
+ "checked_at": "2026-12-07",
+ "sources": [
+  {
+   "id": "blocklistproject-gambling",
+   "name": "The Block List Project - Gambling (domains, no localhost)",
+   "enabled": true,
+   "required": true,
+   "format": "domains",
+   "url": "https://blocklistproject.github.io/Lists/alt-version/gambling-nl.txt",
+   "allowed_hosts": ["blocklistproject.github.io"],
+   "max_bytes": 20000000,
+   "min_entries": 1000,
+   "cadence_hours": 6,
+   "license": "Unlicense",
+   "attribution": "The Block List Project, https://github.com/blocklistproject/Lists",
+   "confidence": "medium",
+   "notes": "Covers legal and illegal gambling sites worldwide. Licence confirmed as Unlicense in project discussion #670; re-check LICENSE file at each release review."
+  },
+  {
+   "id": "hagezi-gambling",
+   "name": "HaGeZi DNS Blocklists - Gambling (wildcard domains)",
+   "enabled": true,
+   "required": true,
+   "format": "wildcard",
+   "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/wildcard/gambling-onlydomains.txt",
+   "allowed_hosts": ["raw.githubusercontent.com"],
+   "max_bytes": 40000000,
+   "min_entries": 5000,
+   "cadence_hours": 6,
+   "license": "GPL-3.0",
+   "attribution": "HaGeZi DNS Blocklists, https://github.com/hagezi/dns-blocklists",
+   "confidence": "high",
+   "notes": "Copyleft. Server-side DNS use is not distribution. Shipping compiled data to devices (Bloom/Safari rules) is distribution of GPL data: we publish the compiled list and licence text (docs/BLOCKLIST_SOURCES.md). Legal review required before App Store release."
+  },
+  {
+   "id": "publicsuffix",
+   "name": "Public Suffix List",
+   "enabled": true,
+   "required": false,
+   "role": "psl",
+   "format": "psl",
+   "url": "https://publicsuffix.org/list/public_suffix_list.dat",
+   "allowed_hosts": ["publicsuffix.org"],
+   "max_bytes": 2000000,
+   "min_entries": 0,
+   "cadence_hours": 168,
+   "license": "MPL-2.0",
+   "attribution": "Mozilla Foundation, https://publicsuffix.org",
+   "confidence": "n/a"
+  },
+  {
+   "id": "betblocker",
+   "name": "BetBlocker (charity) database",
+   "enabled": false,
+   "required": false,
+   "format": "domains",
+   "url": "https://invalid.disabled/",
+   "allowed_hosts": [],
+   "license": "Not available - no public feed or licence found 2026-12-07",
+   "attribution": "BetBlocker",
+   "notes": "No official API or redistributable feed was found. Do not use look-alike GitHub repos or app extraction. Owner action: contact BetBlocker for a written data agreement."
+  },
+  {
+   "id": "lv-vid-blocking-decisions",
+   "name": "Latvia VID (ex-IAUI) unlicensed gambling domain blocking decisions",
+   "enabled": false,
+   "required": false,
+   "format": "domains",
+   "url": "https://invalid.disabled/",
+   "allowed_hosts": [],
+   "license": "Official public information; machine-readable feed not found 2026-12-07",
+   "attribution": "Valsts ienemumu dienests (State Revenue Service of Latvia)",
+   "notes": "Decisions are published as legal acts (likumi.lv). Owner action: ask VID for a machine-readable export; until then a reviewer may add hosts to config/manual_lv.txt via the reviewed process."
+  },
+  {
+   "id": "betclear",
+   "name": "BetClear public list",
+   "enabled": false,
+   "required": false,
+   "format": "domains",
+   "url": "https://invalid.disabled/",
+   "allowed_hosts": [],
+   "license": "Unverified",
+   "attribution": "BetClear",
+   "notes": "The developer page named in the brief could not be verified on 2026-12-07; keep disabled until terms permit redistribution."
+  }
+ ]
+}

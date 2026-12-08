@@ -1,0 +1,30 @@
+# Secrets and local config - never commit
+infra/secrets/
+infra/keys/
+infra/.env
+*.pem
+*.p12
+*.mobileprovision
+ios/IronGuardApp/Config/Signing.xcconfig
+
+# Build output
+*.xcodeproj
+DerivedData/
+.build/
+.swiftpm/
+build/
+*.xcresult
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+var/
+
+# Pipeline output
+releases/
+cache/
+
+# OS
+.DS_Store
+Thumbs.db

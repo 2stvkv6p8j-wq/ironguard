@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IronGuard design board</title>
+<style>
+  :root {
+    --canvas:#FBF7F0; --surface:#FFFFFF; --surfaceAlt:#F3EEE4; --ink:#18202E; --muted:#5B6475; --hair:#E6DFD2;
+    --teal:#0E8F7E; --tealDeep:#0A6B5F; --indigo:#3D4FC4; --amber:#B86A00; --amberFill:#FFE3B3;
+    --coral:#C2412D; --gold:#C08A12; --sky:#D8ECFF; --mint:#D4F4EC; --fox:#E8793A; --cream:#FFF1DD; --steel:#7C8BA6;
+  }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--canvas); color:var(--ink);
+         font-family: ui-rounded, "SF Pro Rounded", "Nunito", system-ui, -apple-system, "Segoe UI", sans-serif; }
+  header { padding:40px 48px 8px; display:flex; gap:24px; align-items:center; }
+  header img { width:96px; height:96px; border-radius:22px; box-shadow:0 8px 24px rgba(0,0,0,.15); }
+  h1 { font-size:40px; margin:0; font-weight:900; letter-spacing:-.5px; }
+  h2 { font-size:22px; margin:40px 0 14px; font-weight:800; }
+  p.lead { margin:6px 0 0; color:var(--muted); font-size:16px; max-width:720px; }
+  main { padding:0 48px 64px; }
+  .row { display:flex; flex-wrap:wrap; gap:16px; }
+  .swatch { width:132px; border-radius:16px; overflow:hidden; background:var(--surface); border:1px solid var(--hair); font-size:12px; }
+  .swatch div { height:64px; }
+  .swatch span { display:block; padding:8px 10px; } .swatch b { display:block; font-size:13px; }
+  .mood { width:150px; text-align:center; background:var(--surface); border:1px solid var(--hair); border-radius:22px; padding:10px 6px; font-weight:700; font-size:13px; }
+  .mood img { width:130px; height:130px; }
+  .phones { display:flex; gap:28px; flex-wrap:wrap; }
+  .phone { width:320px; height:660px; border-radius:46px; background:#111; padding:12px; box-shadow:0 16px 40px rgba(0,0,0,.18); }
+  .screen { width:100%; height:100%; border-radius:36px; background:var(--canvas); overflow:hidden; position:relative; padding:46px 16px 0; }
+  .island { position:absolute; top:10px; left:50%; transform:translateX(-50%); width:96px; height:28px; background:#111; border-radius:16px; }
+  .title { font-size:26px; font-weight:900; margin:4px 4px 10px; }
+  .card { background:var(--surface); border-radius:22px; padding:14px; box-shadow:0 6px 14px rgba(0,0,0,.07); margin-bottom:12px; }
+  .bubble { background:var(--surface); border-radius:18px; padding:10px 12px; font-size:13px; font-weight:600; position:relative; box-shadow:0 4px 10px rgba(0,0,0,.06); }
+  .lockbtn { width:200px; height:200px; margin:6px auto 14px; border-radius:50%; background:var(--teal); box-shadow:0 10px 0 var(--tealDeep);
+             color:#fff; display:flex; flex-direction:column; align-items:center; justify-content:center; font-weight:900; font-size:30px; letter-spacing:1px; }
+  .lockbtn small { font-size:13px; font-weight:700; opacity:.9; letter-spacing:0; }
+  .pill { display:inline-flex; align-items:center; gap:6px; border-radius:999px; padding:4px 10px; font-size:12px; font-weight:800; }
+  .pill.verified { background:var(--mint); color:var(--tealDeep); }
+  .pill.active { background:var(--sky); color:var(--indigo); }
+  .pill.action { background:var(--amberFill); color:var(--amber); }
+  .pill.failed { background:#FBE0DB; color:var(--coral); }
+  .pill.unsupported { background:var(--surfaceAlt); color:var(--muted); }
+  .layer { display:flex; justify-content:space-between; align-items:center; padding:9px 2px; border-bottom:1px solid var(--hair); font-size:14px; font-weight:700; }
+  .layer:last-child { border:0; }
+  .stats { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .stat { background:var(--surface); border-radius:18px; padding:12px; box-shadow:0 4px 10px rgba(0,0,0,.06); }
+  .stat b { display:block; font-size:26px; font-weight:900; font-variant-numeric:tabular-nums; }
+  .stat span { font-size:12px; color:var(--muted); font-weight:700; }
+  .ringwrap { display:flex; gap:14px; align-items:center; }
+  .tabbar { position:absolute; bottom:0; left:0; right:0; height:70px; background:var(--surface); border-top:1px solid var(--hair);
+            display:flex; justify-content:space-around; align-items:center; font-size:11px; font-weight:800; color:var(--muted); padding-bottom:12px; }
+  .tabbar .on { color:var(--teal); }
+  .bar { height:10px; border-radius:6px; background:var(--surfaceAlt); overflow:hidden; } .bar i { display:block; height:100%; background:var(--gold); border-radius:6px; }
+  .note { font-size:12px; color:var(--muted); margin-top:6px; }
+  .type div { margin:6px 0; }
+  .btn3d { display:inline-block; background:var(--teal); color:#fff; font-weight:900; padding:14px 26px; border-radius:18px; box-shadow:0 6px 0 var(--tealDeep); }
+  .btn3d.alt { background:var(--surface); color:var(--ink); box-shadow:0 6px 0 var(--hair); border:2px solid var(--hair); }
+  .cal { display:grid; grid-template-columns:repeat(7, 1fr); gap:5px; }
+  .cal i { aspect-ratio:1; border-radius:8px; background:var(--mint); } .cal i.g { background:var(--teal); } .cal i.x { background:var(--surfaceAlt); }
+  .cal i.amber { background:var(--amberFill); }
+  footer { color:var(--muted); font-size:12px; padding:0 48px 40px; }
+</style>
+</head>
+<body>
+<header>
+  <img src="app-icon/app-icon-512.png" alt="IronGuard app icon">
+  <div>
+    <h1>IronGuard: design board</h1>
+    <p class="lead">Playful, bright and tactile, with honesty first. Ferro's mood always follows real protection state. Teal means verified, indigo means active, amber means "needs your action", and coral means a technical failure. Coral is never used for a slip in recovery.</p>
+  </div>
+</header>
+<main>
+  <h2>Palette (light mode; every token has a dark variant in Tokens.swift)</h2>
+  <div class="row" id="palette"></div>
+
+  <h2>Ferro, the mascot (8 moods, drawn in code; SVG exports in design/mascot)</h2>
+  <div class="row" id="moods"></div>
+
+  <h2>Type and buttons</h2>
+  <div class="row" style="gap:48px; align-items:center">
+    <div class="type">
+      <div style="font-size:34px;font-weight:900">Hero / Large Title heavy</div>
+      <div style="font-size:22px;font-weight:800">Title 2 bold rounded</div>
+      <div style="font-size:17px;font-weight:700">Headline semibold</div>
+      <div style="font-size:16px">Body: system text, Dynamic Type</div>
+      <div style="font-size:44px;font-weight:900;font-variant-numeric:tabular-nums">€1 240</div>
+    </div>
+    <div class="row" style="gap:20px"><span class="btn3d">LOCK</span><span class="btn3d alt">Not now</span></div>
+    <div class="row" style="gap:8px">
+      <span class="pill verified">✓ Verified</span><span class="pill active">● Active</span>
+      <span class="pill action">! Needs action</span><span class="pill failed">✕ Failed</span><span class="pill unsupported">– Not supported</span>
+    </div>
+  </div>
+
+  <h2>Key screens (iPhone 17 proportions, illustrative)</h2>
+  <div class="phones">
+    <div class="phone"><div class="screen"><div class="island"></div>
+      <div class="title">Protect</div>
+      <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:nowrap">
+        <img src="mascot/ferro-welcome.svg" width="74" height="74" alt="">
+        <div class="bubble">Ready when you are. One tap, and I'll put up every wall I can verify.</div>
+      </div>
+      <div class="lockbtn">LOCK<small>for 30 days</small></div>
+      <div class="card">
+        <div class="layer">Encrypted DNS <span class="pill verified">✓ Verified</span></div>
+        <div class="layer">URL filter <span class="pill active">● Active</span></div>
+        <div class="layer">Screen Time apps <span class="pill verified">✓ Verified</span></div>
+        <div class="layer">Safari blocker <span class="pill action">! Turn on</span></div>
+      </div>
+      <div class="tabbar"><span class="on">Protect</span><span>Money</span><span>Journey</span><span>Settings</span></div>
+    </div></div>
+
+    <div class="phone"><div class="screen"><div class="island"></div>
+      <div class="title">Money</div>
+      <div class="card ringwrap">
+        <svg width="96" height="96" viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="38" fill="none" stroke="#F3EEE4" stroke-width="12"/>
+          <circle cx="48" cy="48" r="38" fill="none" stroke="#C08A12" stroke-width="12" stroke-linecap="round" stroke-dasharray="148 239" transform="rotate(-90 48 48)"/>
+          <text x="48" y="54" text-anchor="middle" font-weight="900" font-size="18" fill="#18202E">62%</text></svg>
+        <div><b style="font-size:17px">Emergency fund</b><div class="note">€1 240 of €2 000 · by 30 Jun</div>
+          <div style="margin-top:6px"><span class="pill verified">4 days ahead · +€38</span></div></div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b>€4.20</b><span>per day</span></div>
+        <div class="stat"><b>€29</b><span>per week</span></div>
+        <div class="stat"><b>€126</b><span>per month</span></div>
+        <div class="stat"><b>12 Jun</b><span>forecast finish</span></div>
+      </div>
+      <div class="card" style="margin-top:12px"><b>Next milestone: 75%</b><div class="bar" style="margin-top:8px"><i style="width:82%"></i></div>
+        <div class="note">Forecast uses your last 8 weeks of deposits.</div></div>
+      <div class="tabbar"><span>Protect</span><span class="on">Money</span><span>Journey</span><span>Settings</span></div>
+    </div></div>
+
+    <div class="phone"><div class="screen"><div class="island"></div>
+      <div class="title">Journey</div>
+      <div class="stats">
+        <div class="stat"><b>47 d 6 h</b><span>gambling-free</span></div>
+        <div class="stat"><b>45 days</b><span>verified protection</span></div>
+        <div class="stat"><b>63 days</b><span>longest streak</span></div>
+        <div class="stat"><b>12</b><span>shield views</span></div>
+      </div>
+      <div class="card" style="margin-top:12px">
+        <b style="font-size:14px">December</b>
+        <div class="cal" style="margin-top:8px" id="cal"></div>
+        <div class="note">Teal: verified protection. Amber: a protection gap. A gap never resets your gambling-free days.</div>
+      </div>
+      <div class="row" style="gap:8px;align-items:flex-end;flex-wrap:nowrap">
+        <img src="mascot/ferro-protected.svg" width="64" height="64" alt="">
+        <div class="bubble">47 days. Every one of them counts.</div>
+      </div>
+      <div class="tabbar"><span>Protect</span><span>Money</span><span class="on">Journey</span><span>Settings</span></div>
+    </div></div>
+  </div>
+</main>
+<footer>Original artwork generated by design/tools/make_assets.py. Screens are an illustrative mock-up of the SwiftUI views, not screenshots of a running build.</footer>
+<script>
+  const pal = [["canvas","#FBF7F0"],["surface","#FFFFFF"],["ink","#18202E"],["inkMuted","#5B6475"],["guardTeal","#0E8F7E"],
+    ["guardTealDeep","#0A6B5F"],["indigo","#3D4FC4"],["amber","#B86A00"],["amberFill","#FFE3B3"],["coral","#C2412D"],
+    ["gold","#C08A12"],["mint","#D4F4EC"],["sky","#D8ECFF"],["foxOrange","#E8793A"],["foxCream","#FFF1DD"],["steel","#7C8BA6"]];
+  document.getElementById("palette").innerHTML = pal.map(([n,c]) =>
+    `<div class="swatch"><div style="background:${c}"></div><span><b>${n}</b>${c}</span></div>`).join("");
+  const moods = ["welcome","preparing","activating","protected","celebrating","concerned","calm","resting"];
+  document.getElementById("moods").innerHTML = moods.map(m =>
+    `<div class="mood"><img src="mascot/ferro-${m}.svg" alt="Ferro ${m}"><div>${m}</div></div>`).join("");
+  const cal = document.getElementById("cal");
+  for (let d = 1; d <= 31; d++) cal.insertAdjacentHTML("beforeend",
+    `<i class="${d > 8 ? "x" : d === 4 ? "amber" : "g"}" title="${d}"></i>`);
+</script>
+</body>
+</html>

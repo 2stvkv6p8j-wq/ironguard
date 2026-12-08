@@ -1,0 +1,42 @@
+{
+	email {$IG_ACME_EMAIL}
+	servers {
+		protocols h1 h2 h3
+	}
+}
+
+# Control plane API
+{$IG_API_HOST} {
+	encode zstd gzip
+	request_body {
+		max_size 64KB
+	}
+	header {
+		Strict-Transport-Security "max-age=63072000; includeSubDomains"
+		-Server
+	}
+	reverse_proxy control-plane:8787
+}
+
+# Encrypted DNS (DoH). Only /dns-query/<clientid> is forwarded; AdGuard Home's
+# allowed_clients list rejects unknown ClientIDs, so this is not an open resolver.
+{$IG_DNS_HOST} {
+	@doh path_regexp doh ^/dns-query/ig[a-z0-9]{24}$
+	handle @doh {
+		reverse_proxy adguardhome:80 {
+			header_up X-Real-IP {remote_host}
+		}
+	}
+	handle {
+		respond "Not found" 404
+	}
+	header -Server
+	# Optional: plain profile download for the signed DNS profile
+	# handle /profile/* { root * /srv/profiles; file_server }
+}
+
+# PIR service for Apple's URL Filter (Privacy Pass / OHTTP relay requirements in docs/ENTITLEMENTS.md)
+{$IG_PIR_HOST} {
+	reverse_proxy pir:8080
+	header -Server
+}

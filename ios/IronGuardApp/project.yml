@@ -1,0 +1,263 @@
+# XcodeGen spec (https://github.com/yonaskolb/XcodeGen). On a Mac:
+#   brew install xcodegen && cp Config/Signing.example.xcconfig Config/Signing.xcconfig
+#   (edit team + bundle prefix) && xcodegen generate && open IronGuard.xcodeproj
+# Nothing here has been compiled yet: this repository was produced on Windows.
+name: IronGuard
+options:
+  deploymentTarget:
+    iOS: "26.0"
+  xcodeVersion: "27.0"
+  createIntermediateGroups: true
+  groupSortPosition: top
+configFiles:
+  Debug: Config/Signing.xcconfig
+  Release: Config/Signing.xcconfig
+packages:
+  IronGuardKit:
+    path: ../Packages/IronGuardKit
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    IPHONEOS_DEPLOYMENT_TARGET: "26.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+    ENABLE_USER_SCRIPT_SANDBOXING: YES
+    LOCALIZATION_PREFERS_STRING_CATALOGS: YES
+    SWIFT_EMIT_LOC_STRINGS: YES
+    DEAD_CODE_STRIPPING: YES
+
+# Info.plist keys shared by every target so all of them agree on the App Group and server.
+x-shared-info: &sharedInfo
+  IGAppGroup: group.$(IG_BUNDLE_PREFIX).ironguard
+  IGAPIBaseURL: $(IG_API_BASE_URL)
+  IGPolicyKeyKID: $(IG_POLICY_KEY_KID)
+  IGPolicyKeyB64: $(IG_POLICY_KEY_B64)
+  IGServerKeyKID: $(IG_SERVER_KEY_KID)
+  IGServerKeyB64: $(IG_SERVER_KEY_B64)
+  IGPIRServerURL: $(IG_PIR_SERVER_URL)
+  IGPIRIssuerURL: $(IG_PIR_ISSUER_URL)
+  IGPIRToken: $(IG_PIR_TOKEN)
+
+targets:
+  IronGuard:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+      - path: Shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(IG_BUNDLE_PREFIX).ironguard
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        INFOPLIST_KEY_UILaunchScreen_Generation: YES
+        CODE_SIGN_ENTITLEMENTS: App/IronGuard.entitlements
+    info:
+      path: App/Info.plist
+      properties:
+        <<: *sharedInfo
+        CFBundleDisplayName: IronGuard
+        CFBundleLocalizations: [en, lv, ru]
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        NSPhotoLibraryUsageDescription: "Pick a picture for a savings goal. It stays on this device and in your encrypted backup."
+        NSFaceIDUsageDescription: "Protect your journal and recovery code with Face ID."
+        NSSupportsLiveActivities: true
+        UIBackgroundModes: [fetch, processing]
+        BGTaskSchedulerPermittedIdentifiers: [$(IG_BUNDLE_PREFIX).ironguard.health, $(IG_BUNDLE_PREFIX).ironguard.policy, $(IG_BUNDLE_PREFIX).ironguard.backup]
+        UTExportedTypeDeclarations:
+          - UTTypeIdentifier: $(IG_BUNDLE_PREFIX).ironguard.backup
+            UTTypeDescription: IronGuard encrypted backup
+            UTTypeConformsTo: [public.data]
+            UTTypeTagSpecification: { public.filename-extension: [igbackup] }
+        CFBundleDocumentTypes:
+          - CFBundleTypeName: IronGuard encrypted backup
+            LSItemContentTypes: [$(IG_BUNDLE_PREFIX).ironguard.backup]
+            LSHandlerRank: Owner
+        # NSPIRConfiguration (iOS 27.2+) - see docs/ENTITLEMENTS.md. Values come from the
+        # owner's PIR deployment; left out until the OHTTP relay onboarding is complete.
+    entitlements:
+      path: App/IronGuard.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.developer.networking.networkextension: [dns-settings, url-filter-provider]
+        com.apple.security.application-groups: [group.$(IG_BUNDLE_PREFIX).ironguard]
+        com.apple.developer.icloud-container-identifiers: [iCloud.$(IG_BUNDLE_PREFIX).ironguard]
+        com.apple.developer.ubiquity-container-identifiers: [iCloud.$(IG_BUNDLE_PREFIX).ironguard]
+        com.apple.developer.icloud-services: [CloudDocuments]
+        com.apple.developer.ubiquity-kvstore-identifier: $(TeamIdentifierPrefix)$(IG_BUNDLE_PREFIX).ironguard
+        keychain-access-groups: [$(AppIdentifierPrefix)$(IG_BUNDLE_PREFIX).ironguard.shared]
+    dependencies:
+      - package: IronGuardKit
+        product: IGCore
+      - package: IronGuardKit
+        product: ProtectionCore
+      - package: IronGuardKit
+        product: SavingsCore
+      - package: IronGuardKit
+        product: RecoveryCore
+      - package: IronGuardKit
+        product: BackupCore
+      - package: IronGuardKit
+        product: DesignSystem
+      - target: URLFilterControl
+      - target: ShieldConfiguration
+      - target: ShieldAction
+      - target: ActivityMonitor
+      - target: SafariBlocker
+      - target: IronGuardWidgets
+      - sdk: FamilyControls.framework
+      - sdk: ManagedSettings.framework
+      - sdk: DeviceActivity.framework
+      - sdk: NetworkExtension.framework
+      - sdk: SafariServices.framework
+
+  URLFilterControl:
+    type: app-extension
+    platform: iOS
+    sources: [Extensions/URLFilterControl, Shared/Core]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(IG_BUNDLE_PREFIX).ironguard.urlfilter
+    info:
+      path: Extensions/URLFilterControl/Info.plist
+      properties:
+        <<: *sharedInfo
+        NSExtension:
+          # Verify against Xcode 27's "URL Filter" extension template before first build.
+          NSExtensionPointIdentifier: com.apple.networkextension.url-filter-control
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).URLFilterControlProvider
+    entitlements:
+      path: Extensions/URLFilterControl/URLFilterControl.entitlements
+      properties:
+        com.apple.developer.networking.networkextension: [url-filter-provider]
+        com.apple.security.application-groups: [group.$(IG_BUNDLE_PREFIX).ironguard]
+    dependencies:
+      - package: IronGuardKit
+        product: IGCore
+      - sdk: NetworkExtension.framework
+
+  ShieldConfiguration:
+    type: app-extension
+    platform: iOS
+    sources: [Extensions/ShieldConfiguration, Shared/Core]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(IG_BUNDLE_PREFIX).ironguard.shieldconfig
+    info:
+      path: Extensions/ShieldConfiguration/Info.plist
+      properties:
+        <<: *sharedInfo
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettingsUI.shield-configuration-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldConfigurationExtension
+    entitlements:
+      path: Extensions/ShieldConfiguration/ShieldConfiguration.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.$(IG_BUNDLE_PREFIX).ironguard]
+    dependencies:
+      - sdk: ManagedSettings.framework
+      - sdk: ManagedSettingsUI.framework
+
+  ShieldAction:
+    type: app-extension
+    platform: iOS
+    sources: [Extensions/ShieldAction, Shared/Core]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(IG_BUNDLE_PREFIX).ironguard.shieldaction
+    info:
+      path: Extensions/ShieldAction/Info.plist
+      properties:
+        <<: *sharedInfo
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.ManagedSettings.shield-action-service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ShieldActionExtension
+    entitlements:
+      path: Extensions/ShieldAction/ShieldAction.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.$(IG_BUNDLE_PREFIX).ironguard]
+    dependencies:
+      - sdk: ManagedSettings.framework
+
+  ActivityMonitor:
+    type: app-extension
+    platform: iOS
+    sources: [Extensions/ActivityMonitor, Shared/Core, Shared/ScreenTime]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(IG_BUNDLE_PREFIX).ironguard.monitor
+    info:
+      path: Extensions/ActivityMonitor/Info.plist
+      properties:
+        <<: *sharedInfo
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.deviceactivity.monitor-extension
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ActivityMonitorExtension
+    entitlements:
+      path: Extensions/ActivityMonitor/ActivityMonitor.entitlements
+      properties:
+        com.apple.developer.family-controls: true
+        com.apple.security.application-groups: [group.$(IG_BUNDLE_PREFIX).ironguard]
+    dependencies:
+      - sdk: DeviceActivity.framework
+      - sdk: ManagedSettings.framework
+      - sdk: FamilyControls.framework
+
+  SafariBlocker:
+    type: app-extension
+    platform: iOS
+    sources: [Extensions/SafariBlocker, Shared/Core]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(IG_BUNDLE_PREFIX).ironguard.safari
+    info:
+      path: Extensions/SafariBlocker/Info.plist
+      properties:
+        <<: *sharedInfo
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.Safari.content-blocker
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).ContentBlockerRequestHandler
+    entitlements:
+      path: Extensions/SafariBlocker/SafariBlocker.entitlements
+      properties:
+        com.apple.security.application-groups: [group.$(IG_BUNDLE_PREFIX).ironguard]
+
+  IronGuardWidgets:
+    type: app-extension
+    platform: iOS
+    sources: [Extensions/Widgets, Shared/Core, Shared/LiveActivity]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(IG_BUNDLE_PREFIX).ironguard.widgets
+    info:
+      path: Extensions/Widgets/Info.plist
+      properties:
+        <<: *sharedInfo
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.widgetkit-extension
+    entitlements:
+      path: Extensions/Widgets/Widgets.entitlements
+      properties:
+        com.apple.security.application-groups: [group.$(IG_BUNDLE_PREFIX).ironguard]
+    dependencies:
+      - package: IronGuardKit
+        product: DesignSystem
+      - sdk: WidgetKit.framework
+      - sdk: ActivityKit.framework
+
+schemes:
+  IronGuard:
+    build:
+      targets:
+        IronGuard: all
+    run:
+      config: Debug
+    test:
+      config: Debug
+    archive:
+      config: Release

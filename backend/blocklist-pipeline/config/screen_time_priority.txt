@@ -1,0 +1,3 @@
+# Up to 49 high-priority operator domains for the small ManagedSettings web backup layer.
+# Entries are only used if they are also present in the compiled, licensed database.
+# Curate from regulator registers (e.g. operators licensed in Latvia) during release review.

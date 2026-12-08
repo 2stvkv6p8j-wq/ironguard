@@ -1,0 +1,1 @@
+[{"trigger":{"url-filter":"^https?://([^/]*\\.)?ironguard-placeholder\\.invalid[/:]"},"action":{"type":"block"}}]

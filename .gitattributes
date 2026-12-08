@@ -1,0 +1,6 @@
+* text=auto eol=lf
+*.png binary
+*.bin binary
+*.igbackup binary
+ios/Packages/IronGuardKit/Tests/IronGuardKitTests/Fixtures/** -text
+tests/reference/vectors/** -text

@@ -1,0 +1,55 @@
+# Domains that IronGuard must never block. "strict:" also protects every subdomain.
+# Plain entries protect the exact host and all its ancestors (so "gov.lv" can never be blocked).
+# Review changes in a pull request; this list is part of the safety case (THREAT_MODEL.md, "unsafe lockout").
+
+# Apple platform, activation, updates, Screen Time, Wallet, iCloud
+strict:apple.com
+strict:icloud.com
+strict:icloud-content.com
+strict:mzstatic.com
+strict:apple-dns.net
+strict:cdn-apple.com
+strict:push.apple.com
+
+# Search, maps, email, authentication commonly needed in an emergency
+strict:google.com
+strict:gstatic.com
+strict:googleapis.com
+strict:microsoft.com
+strict:microsoftonline.com
+strict:live.com
+strict:outlook.com
+
+# Latvia: government, health, emergency, identity, tax authority (also hosts self-exclusion)
+strict:gov.lv
+strict:latvija.lv
+strict:vid.gov.lv
+strict:eparaksts.lv
+strict:smartid.lv
+strict:e-veseliba.gov.lv
+strict:vmnvd.gov.lv
+strict:112.lv
+strict:lsm.lv
+
+# Self-exclusion register and help resources
+strict:iaui.gov.lv
+strict:begambleaware.org
+strict:gamblersanonymous.org
+strict:betblocker.org
+
+# Banks and payment support (blocking these would remove bank support / card controls)
+strict:swedbank.lv
+strict:seb.lv
+strict:citadele.lv
+strict:luminor.lv
+strict:revolut.com
+strict:paypal.com
+
+# Transport, maps, CDNs that host essential services
+strict:rigassatiksme.lv
+strict:pv.lv
+strict:openstreetmap.org
+cloudflare.com
+akamaihd.net
+cloudfront.net
+fastly.net

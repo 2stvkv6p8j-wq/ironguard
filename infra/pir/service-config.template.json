@@ -1,0 +1,7 @@
+{
+  "_comment": "Shape follows Apple's SimpleURLFilter sample 'PIR Server/service-config.json'. usecases[].name MUST equal <app bundle id>.url.filtering. Copy exact keys from the sample at the pinned commit before deploying.",
+  "users": [{ "tier1": {} }],
+  "usecases": [
+    { "name": "__USECASE__", "fileStem": "/srv/pir/data/url-filter", "shardCount": 1 }
+  ]
+}

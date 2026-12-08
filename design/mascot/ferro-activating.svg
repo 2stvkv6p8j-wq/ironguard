@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200" role="img">
+  <title>Ferro (activating)</title>
+  <ellipse cx="100" cy="192" rx="58" ry="6" fill="#000000" opacity="0.08"/>
+  <path d="M138 160 Q182 158 186 112 Q196 168 150 176 Z" fill="#E8793A"/>
+  <ellipse cx="184" cy="118" rx="8" ry="10" fill="#FFF1DD"/>
+  <ellipse cx="100" cy="146" rx="50" ry="44" fill="#E8793A"/>
+  <ellipse cx="100" cy="154" rx="29" ry="28" fill="#FFF1DD"/>
+  <ellipse cx="80" cy="184" rx="13" ry="8" fill="#FFF1DD"/>
+  <ellipse cx="120" cy="184" rx="13" ry="8" fill="#FFF1DD"/>
+  <path d="M50 58 Q44 26 60 10 Q78 18 90 40 Z" fill="#E8793A"/>
+  <path d="M58 50 Q55 32 63 22 Q74 28 82 42 Z" fill="#FFF1DD"/>
+  <path d="M150 58 Q156 26 140 10 Q122 18 110 40 Z" fill="#E8793A"/>
+  <path d="M142 50 Q145 32 137 22 Q126 28 118 42 Z" fill="#FFF1DD"/>
+  <ellipse cx="100" cy="84" rx="58" ry="50" fill="#E8793A"/>
+  <ellipse cx="100" cy="104" rx="36" ry="25" fill="#FFF1DD"/>
+  <path d="M56 62 Q100 24 144 62 L141 72 Q100 40 59 72 Z" fill="#7C8BA6"/>
+  <path d="M100 40 Q104.2 40.32 107 42.88 L107 47.2 Q107 53.6 100 56 Q93 53.6 93 47.2 L93 42.88 Q95.8 40.32 100 40 Z" fill="#0E8F7E"/>
+  <ellipse cx="80" cy="85" rx="11" ry="13" fill="#FFFFFF"/>
+  <ellipse cx="81.5" cy="87" rx="6.8" ry="7.6" fill="#18202E"/>
+  <ellipse cx="84" cy="83" rx="2.4" ry="2.4" fill="#FFFFFF"/>
+  <ellipse cx="120" cy="85" rx="11" ry="13" fill="#FFFFFF"/>
+  <ellipse cx="121.5" cy="87" rx="6.8" ry="7.6" fill="#18202E"/>
+  <ellipse cx="124" cy="83" rx="2.4" ry="2.4" fill="#FFFFFF"/>
+  <path d="M71 68 L89 72" fill="none" stroke="#18202E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M111 72 L129 68" fill="none" stroke="#18202E" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M94 99 Q100 95 106 99 Q100 108 94 99 Z" fill="#18202E"/>
+  <path d="M91 110 Q95 116 100 116 Q105 116 109 110" fill="none" stroke="#18202E" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+  <path d="M152 112 Q164 112.92 172 120.28 L172 132.7 Q172 151.1 152 158 Q132 151.1 132 132.7 L132 120.28 Q140 112.92 152 112 Z" fill="#0A6B5F"/>
+  <path d="M152 116 Q161.6 116.74 168 122.66 L168 132.65 Q168 147.45 152 153 Q136 147.45 136 132.65 L136 122.66 Q142.4 116.74 152 116 Z" fill="#0E8F7E"/>
+  <ellipse cx="152" cy="130" rx="4.5" ry="4.5" fill="#FFF1DD"/>
+  <path d="M150.3 132 L153.7 132 L153.7 142 L150.3 142 Z" fill="#FFF1DD"/>
+</svg>

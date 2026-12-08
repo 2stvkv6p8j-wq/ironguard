@@ -1,0 +1,18 @@
+{
+ "secret_hex": "000102030405060708090a0b0c0d0e0f",
+ "recovery_code": "00041-06105-0R3GG-28A1C-60T3G-F1",
+ "payload": {
+  "schema": "ironguard.backup/1",
+  "goals": [
+   {
+    "id": "g1",
+    "name": "Rīga → Lisbon ✈",
+    "target": 120000
+   }
+  ],
+  "recovery": {
+   "start": 1767225600
+  }
+ },
+ "blob_b64": "SUdCSwFTU1NTU1NTU1NTU1NTU1NTTk5OTk5OTk5OTk5OZGxbfyBmTtm/5LcZaQPHPEUI9FuDQ3ed4XLT1OBTqYESWoenay/xUzFZTBZNWE+ELWD/tJ/h2YYIOdtpdh0xcqOfU1tkRaIiUk5/RizB/r9DOhj1MslYiuqTjtiGm5mblF3vhcnBq6EghrLrGMJuTtE4HEoJq9GkwUZr5Pe/TS+4dHAkQw7TikUdwA=="
+}

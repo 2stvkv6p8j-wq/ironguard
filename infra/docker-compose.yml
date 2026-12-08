@@ -1,0 +1,109 @@
+# IronGuard backend - reproducible stack (development and single-host production).
+# Only Caddy publishes ports to the internet (443/80). DNS port 53 is never published:
+# the resolver is reachable only as authenticated DoH through Caddy (no open resolver).
+# Every image MUST be pinned by digest before production; the ${...:?} guards force it.
+name: ironguard
+
+services:
+  caddy:
+    image: ${CADDY_IMAGE:?pin caddy image by digest, see docs/DEPLOYMENT.md}
+    restart: unless-stopped
+    ports: ["443:443", "443:443/udp", "80:80"]
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+    environment:
+      IG_API_HOST: ${IG_API_HOST:?}
+      IG_DNS_HOST: ${IG_DNS_HOST:?}
+      IG_PIR_HOST: ${IG_PIR_HOST:?}
+      IG_ACME_EMAIL: ${IG_ACME_EMAIL:?}
+    depends_on: [control-plane, adguardhome]
+
+  adguardhome:
+    image: ${ADGUARD_IMAGE:?pin adguard/adguardhome by digest}
+    restart: unless-stopped
+    # admin UI only on the host loopback, for SSH-tunnelled administration
+    ports: ["127.0.0.1:3000:3000"]
+    volumes:
+      - ./adguard/AdGuardHome.yaml:/opt/adguardhome/conf/AdGuardHome.yaml
+      - agh_work:/opt/adguardhome/work
+      - filters:/opt/adguardhome/filters
+
+  control-plane:
+    build: { context: ../backend, dockerfile: control-plane/Dockerfile }
+    restart: unless-stopped
+    environment:
+      IG_ENV: ${IG_ENV:-production}
+      IG_DB: /var/lib/ironguard/control.sqlite3
+      IG_SERVER_KEY: /run/secrets/server_key
+      IG_RELEASES_DIR: /srv/releases
+      IG_RELEASE_PUBKEYS: /etc/ironguard/signing_pub.json
+      IG_RESOLVER_HEALTH: /var/lib/ironguard/resolver_health.json
+      IG_DOH_BASE: https://${IG_DNS_HOST}/dns-query
+      IG_DNS_CLIENTID_SECRET_FILE: /run/secrets/dns_clientid_secret
+      IG_BIND: 0.0.0.0
+    secrets: [server_key, dns_clientid_secret]
+    volumes:
+      - control_data:/var/lib/ironguard
+      - releases:/srv/releases:ro
+      - ./keys/signing_pub.json:/etc/ironguard/signing_pub.json:ro
+
+  pipeline:
+    # One-shot job; run from cron/systemd timer every 6 h: docker compose run --rm pipeline
+    build: { context: ../backend, dockerfile: blocklist-pipeline/Dockerfile }
+    profiles: ["jobs"]
+    environment:
+      IG_SIGNING_PASSPHRASE_FILE: /run/secrets/signing_passphrase
+    secrets: [signing_key, signing_passphrase]
+    volumes:
+      - releases:/srv/releases
+      - pipeline_cache:/srv/cache
+      - ./keys/signing_pub.json:/etc/ironguard/signing_pub.json:ro
+
+  dns-sync:
+    build: { context: ../backend, dockerfile: dns/Dockerfile }
+    profiles: ["jobs"]
+    environment:
+      IG_RELEASES_DIR: /srv/releases
+      IG_RELEASE_PUBKEYS: /etc/ironguard/signing_pub.json
+      IG_DB: /var/lib/ironguard/control.sqlite3
+      IG_AGH_API: http://adguardhome:3000
+      IG_AGH_USER: ${IG_AGH_USER:?}
+      IG_AGH_PASSWORD_FILE: /run/secrets/agh_password
+      IG_DNS_CLIENTID_SECRET_FILE: /run/secrets/dns_clientid_secret
+      IG_PROBE_CLIENTID: ${IG_PROBE_CLIENTID:-}
+    secrets: [agh_password, dns_clientid_secret]
+    volumes:
+      - releases:/srv/releases:ro
+      - control_data:/var/lib/ironguard:ro
+      - filters:/opt/adguardhome/filters
+      - ./keys/signing_pub.json:/etc/ironguard/signing_pub.json:ro
+
+  pir:
+    # Apple's PIR reference service (apple/pir-service-example), built at a pinned commit.
+    build:
+      context: ./pir
+      args: { PIR_COMMIT: "${PIR_COMMIT:?pin apple/pir-service-example commit}" }
+    restart: unless-stopped
+    environment:
+      # PIR use case = the app's bundle id + ".url.filtering" (required by entrypoint.sh)
+      IG_PIR_USECASE: ${IG_PIR_USECASE:?set to <bundle id>.url.filtering}
+    volumes:
+      - releases:/srv/releases:ro
+      - pir_data:/srv/pir
+
+secrets:
+  server_key: { file: ./secrets/server_key.pem }
+  dns_clientid_secret: { file: ./secrets/dns_clientid_secret }
+  signing_key: { file: ./secrets/signing_key.pem }
+  signing_passphrase: { file: ./secrets/signing_passphrase }
+  agh_password: { file: ./secrets/agh_password }
+
+volumes:
+  caddy_data: {}
+  agh_work: {}
+  filters: {}
+  control_data: {}
+  releases: {}
+  pipeline_cache: {}
+  pir_data: {}
