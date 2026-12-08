@@ -49,13 +49,14 @@ final class AppDelegate: NSObject, UIApplicationDelegate, UNUserNotificationCent
         try? BGTaskScheduler.shared.submit(r)
     }
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, didReceive response: UNNotificationResponse) async {
+        // Extract the Sendable route string before hopping to the main actor.
         if let route = response.notification.request.content.userInfo["route"] as? String {
             await MainActor.run { NotificationCenter.default.post(name: .igRoute, object: route) }
         }
     }
 
-    func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
+    nonisolated func userNotificationCenter(_ center: UNUserNotificationCenter, willPresent notification: UNNotification) async -> UNNotificationPresentationOptions {
         [.banner, .list]
     }
 }

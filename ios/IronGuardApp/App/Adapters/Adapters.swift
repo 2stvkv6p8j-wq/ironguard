@@ -59,7 +59,7 @@ struct ScreenTimeAdapter: ProductionAdapter {
 }
 
 enum ActivitySchedule {
-    static let name = DeviceActivityName("ironguard.daily")
+    static var name: DeviceActivityName { DeviceActivityName("ironguard.daily") }
     static func startDailyHeartbeat() throws {
         let schedule = DeviceActivitySchedule(intervalStart: DateComponents(hour: 0, minute: 0),
                                               intervalEnd: DateComponents(hour: 23, minute: 59), repeats: true)
