@@ -161,13 +161,13 @@ struct ContinuityView: View {
                 Section { Text("profile.none") }
             }
             Section("continuity.survives") {
-                ForEach(["continuity.dns_profile", "continuity.server_lock", "continuity.backups", "continuity.financial"], id: \.self) {
-                    Label { Text(LocalizedStringKey($0)) } icon: { IGIcon.checkShield.view(size: 16, color: IG.Palette.guardTeal) }
+                ForEach(["continuity.dns_profile", "continuity.server_lock", "continuity.backups", "continuity.financial"], id: \.self) { key in
+                    Label { Text(LocalizedStringKey(key)) } icon: { IGIcon.checkShield.view(size: 16, color: IG.Palette.guardTeal) }
                 }
             }
             Section("continuity.stops") {
-                ForEach(["continuity.app_layers", "continuity.url_filter", "continuity.screen_time", "continuity.safari"], id: \.self) {
-                    Label { Text(LocalizedStringKey($0)) } icon: { IGIcon.alert.view(size: 16, color: IG.Palette.amber) }
+                ForEach(["continuity.app_layers", "continuity.url_filter", "continuity.screen_time", "continuity.safari"], id: \.self) { key in
+                    Label { Text(LocalizedStringKey(key)) } icon: { IGIcon.alert.view(size: 16, color: IG.Palette.amber) }
                 }
             }
             Section { Text("continuity.honest") .font(IG.Font.caption) }
