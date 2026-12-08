@@ -15,16 +15,27 @@ import SafariServices
 struct ScreenTimeAdapter: ProductionAdapter {
     let layer: ProtectionLayer
 
+    /// AuthorizationStatus is not Sendable, so it is reduced to this on the main actor.
+    enum Auth: Sendable { case approved, denied, other }
+    static func auth() async -> Auth {
+        await MainActor.run {
+            switch AuthorizationCenter.shared.authorizationStatus {
+            case .approved: .approved
+            case .denied: .denied
+            default: .other
+            }
+        }
+    }
+
     func availability() async -> LayerAvailability {
-        let status = await MainActor.run { AuthorizationCenter.shared.authorizationStatus }
-        switch status {
+        switch await Self.auth() {
         case .approved:
             if layer == .screenTimeApps, (ShieldPolicy.loadSelection().map { $0.applicationTokens.isEmpty && $0.categoryTokens.isEmpty } ?? true) {
                 return .needsUserAction("screentime.pick_apps")
             }
             return .available
         case .denied: return .needsUserAction("screentime.denied")
-        default: return .needsAuthorization
+        case .other: return .needsAuthorization
         }
     }
 
@@ -37,7 +48,7 @@ struct ScreenTimeAdapter: ProductionAdapter {
     }
 
     func verify(_ plan: ActivationPlan) async -> LayerState {
-        guard await MainActor.run(body: { AuthorizationCenter.shared.authorizationStatus }) == .approved else {
+        guard await Self.auth() == .approved else {
             return LayerState(layer: layer, health: .requiresAction, detail: "screentime.authorization_revoked", checkedAt: .now)
         }
         let r = ShieldPolicy.readBack()
@@ -150,7 +161,8 @@ struct URLFilterAdapter: ProductionAdapter {
         let m = NEURLFilterManager.shared
         try? await m.loadFromPreferences()
         guard m.isEnabled else { return LayerState(layer: layer, health: .requiresAction, detail: "urlfilter.disabled", checkedAt: .now) }
-        guard m.status == .running else {
+        let status = await m.status
+        guard status == .running else {
             return LayerState(layer: layer, health: .activeUnverified, detail: "urlfilter.not_running", checkedAt: .now)
         }
         switch await probe() {
