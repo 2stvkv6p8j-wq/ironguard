@@ -1,10 +1,12 @@
 # IronGuard
 
+[![CI](https://github.com/2stvkv6p8j-wq/ironguard/actions/workflows/ci.yml/badge.svg)](https://github.com/2stvkv6p8j-wq/ironguard/actions/workflows/ci.yml)
+
 IronGuard is a native iPhone app for people who choose to restrict their own access to gambling. It also helps them rebuild, with savings goals and recovery tracking. It is aimed at the EU, with Latvia as its first market, and ships in English, Latvian and Russian.
 
 You press one big **LOCK** button and choose how long the lock lasts (24 hours to 1 year, or a custom time). IronGuard then turns on every protection layer that iOS allows and that it can confirm is working. It never claims a protection it cannot check.
 
-> **Status, honestly:** the backend, the blocklist pipeline, the reference cryptography and the localisation tooling are tested: **102 of 103 Python tests pass, and 1 is skipped because it needs macOS**. The iOS app (Swift 6, SwiftUI, 7 targets) is complete as source but **has not been compiled**, because this repository was written on Windows with no Mac or Xcode. Expect a round of compile fixes on first build. See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
+> **Status, honestly:** GitHub Actions builds the whole iOS app (Swift 6 strict concurrency, 7 targets, Xcode 26.6) for the simulator and for iPhone, **unsigned**, on every push. It runs the 20 Swift unit tests and 103 Python tests (102 pass, 1 is a macOS-only placeholder). The app has **not yet been run on a real iPhone**: that needs your own signing (see [docs/IPHONE_INSTALL.md](docs/IPHONE_INSTALL.md)). See [docs/TEST_REPORT.md](docs/TEST_REPORT.md).
 
 ## What is in the box
 
@@ -49,7 +51,7 @@ cd tests/reference            && python -m unittest test_igref -v
 cd ios                        && python tools/strings.py --check
 ```
 
-Swift unit tests (`IronGuardKitTests`, 20 tests) run on a Mac with `swift test` in `ios/Packages/IronGuardKit`.
+Swift unit tests (`IronGuardKitTests`, 20 tests) run on a Mac with `swift test` in `ios/Packages/IronGuardKit`. CI (`.github/workflows/ci.yml`) runs all of the above, plus the unsigned app builds, on GitHub's macOS 26 runners. Each run's unsigned `.ipa` is kept as a build artifact. It can't be installed until you sign it with your own certificate.
 
 ## If you are struggling right now
 

@@ -3,7 +3,7 @@
 Status key:
 
 - **Done, tested:** built and covered by tests that were actually run.
-- **Done, untested:** fully written but not compiled or run (Swift; there was no Mac).
+- **Done, untested:** compiles in CI (iOS 26 SDK, simulator and device) but has not run on an iPhone.
 - **Partial:** works, with the gap described.
 - **Owner:** needs an action only the owner can take.
 

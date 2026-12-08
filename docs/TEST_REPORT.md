@@ -1,6 +1,6 @@
 # Test report
 
-**Run date:** 2026-12-08 · **Host:** Windows 11 Pro, Python 3.12.10 · **No Mac was available.** Swift code was neither compiled nor run, so nothing on this page claims it was.
+**Run date:** 2026-12-08 · **Hosts:** Windows 11 Pro (Python 3.12.10), and GitHub Actions (`ubuntu-latest` for Python; `macos-26` with Xcode 26.6 for Swift). CI: [run 48001155279](https://github.com/2stvkv6p8j-wq/ironguard/actions/runs/48001155279), all 3 jobs green.
 
 ## Automated results (actually run)
 
@@ -43,13 +43,23 @@ The localisation checker was also tested against bad input. Introducing a specif
   - Recovery streaks are independent of blocked attempts; protection streak and uptime; money estimate.
   - Savings: ahead or behind in cents and days, recalculation after a deposit or deadline change, income lowering the requirement, required rates rounded up, prediction and the no-progress case, milestones, month-end clamping.
 
-## Not run: Swift (needs macOS and Xcode)
+## Swift (GitHub Actions, macOS 26, Xcode 26.6)
 
-| Item | Status |
+| Item | Result |
 |---|---|
-| `IronGuardKitTests` (20 tests: `LockAndRestoreTests` 14, `VectorTests` 6, the latter using the same vectors as igref) | **Not run.** Run `swift test` in `ios/Packages/IronGuardKit`. |
-| App and extension compile (7 targets) | **Not compiled.** A manual review fixed several Swift 6 concurrency and syntax risks, but expect more. |
-| UI, accessibility, localisation truncation | Not run |
+| `IronGuardKitTests`: `swift test` | **20 tests in 8 suites passed** (including the vector tests shared with igref) |
+| App plus 6 extensions: `xcodebuild` for iOS Simulator, unsigned | **BUILD SUCCEEDED** |
+| App plus 6 extensions: `xcodebuild` for iPhone (`generic/platform=iOS`), unsigned | **BUILD SUCCEEDED**; unsigned `.ipa` artifact contains all 6 extensions (URL filter as an ExtensionKit extension) |
+| Running on a device, UI, accessibility, localisation truncation | **Not done**: needs a signed build on a real iPhone (plan below) |
+
+It took six CI rounds to get the first green build. The fixes were:
+
+- the package tools version (6.2, for `.v26`);
+- `NEURLFilterControlProvider` is an ExtensionKit protocol, not a class;
+- four Swift 6 concurrency errors;
+- one closure-parameter error;
+- a slow-to-type-check expression;
+- a Linux-only punycode test gap (now independent of the optional `idna` package).
 
 ## Device test plan (to run on an iPhone 17 with iOS 26)
 

@@ -18,8 +18,8 @@ Read this before relying on IronGuard. It is a tool that adds friction and makes
 
 | # | Item | Impact |
 |---|---|---|
-| P1 | **Swift code not compiled or run** (no Mac available) | Expect compile fixes. The 20 Swift unit tests have not been run. |
-| P2 | URL-filter extension point id and some iOS 26 API signatures not checked against Xcode | Possible build or launch error, flagged in `project.yml` |
+| P1 | App **compiles** in CI (simulator and device, unsigned) and Swift unit tests pass, but it has **never run on an iPhone** | Runtime behaviour of every layer is unverified until the device test plan is run |
+| P2 | The URL-filter extension compiles as an ExtensionKit extension with point `com.apple.networkextension.url-filter-control`, but this hasn't been checked against Xcode's template at runtime | The system may not load the extension until it is confirmed on a device |
 | P3 | **Latvian and Russian translations are machine-assisted drafts** marked `needs_review` in the String Catalogs | A native speaker should review them before release, especially the sensitive recovery wording |
 | P4 | Device test plan (TEST_REPORT.md D1–D13), including the **expiry drill**, not executed | The continuity table is reasoning, not measurement |
 | P5 | Docker stack not run end to end; PIR image not built | Deployment may need fixes |

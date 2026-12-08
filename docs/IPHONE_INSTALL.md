@@ -2,7 +2,7 @@
 
 This guide takes you from the source code to IronGuard running on your own iPhone 17. You need a Mac. Xcode does not run on Windows.
 
-> The Swift code has not yet been compiled (see TEST_REPORT.md). Your first build will probably stop on a few compiler errors. They are usually small, such as an API label that changed between iOS SDK betas. Fix them as Xcode reports them, or ask for help with the exact error text.
+> GitHub Actions compiles this project unsigned with Xcode 26.6 on every push, so it should build as it is. What hasn't been tested is signing with your team and running on a real iPhone (see TEST_REPORT.md).
 
 ## 1. What you need
 
@@ -39,7 +39,7 @@ open IronGuard.xcodeproj
 
 In Xcode, select the **IronGuard** scheme and your iPhone. Then open each target's **Signing & Capabilities** tab and make sure that Automatic signing has created the App Group (`group.<prefix>.ironguard`), the iCloud container, the Keychain group, and the Family Controls and Network Extension capabilities.
 
-**Check the URL-filter extension point.** In Xcode, use File › New › Target › *URL Filter Control Provider* once in a scratch project. Then compare its `NSExtensionPointIdentifier` with `Extensions/URLFilterControl/Info.plist`. `project.yml` marks this value "verify against the Xcode template" because it could not be confirmed without Xcode.
+**Check the URL-filter extension.** It is an ExtensionKit extension (`EXExtensionPointIdentifier` `com.apple.networkextension.url-filter-control`). In a scratch project, use File › New › Target › *URL Filter Control Provider* once and compare the generated Info.plist with ours.
 
 ## 4. Build and run
 

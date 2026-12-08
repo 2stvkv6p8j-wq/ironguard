@@ -1,7 +1,7 @@
 # XcodeGen spec (https://github.com/yonaskolb/XcodeGen). On a Mac:
 #   brew install xcodegen && cp Config/Signing.example.xcconfig Config/Signing.xcconfig
 #   (edit team + bundle prefix) && xcodegen generate && open IronGuard.xcodeproj
-# Nothing here has been compiled yet: this repository was produced on Windows.
+# CI (.github/workflows/ci.yml) builds this unsigned with Xcode 26.6 for simulator and device.
 name: IronGuard
 options:
   deploymentTarget:
